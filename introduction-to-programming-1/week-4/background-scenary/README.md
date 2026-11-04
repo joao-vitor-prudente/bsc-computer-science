@@ -1,4 +1,4 @@
-# background-scenary-2
+# background-scenary
 
 To install dependencies:
 
