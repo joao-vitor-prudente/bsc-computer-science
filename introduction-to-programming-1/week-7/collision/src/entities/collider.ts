@@ -4,54 +4,50 @@ export abstract class Collider {
   public constructor(
     public readonly width: number,
     public readonly height: number,
-    public position: Vec2<number>,
   ) {}
-  public abstract getCollision(other: Collider): Vec2<boolean>;
+  public abstract getOverlap(
+    thisPosition: Vec2,
+    other: Collider,
+    otherPosition: Vec2,
+  ): Vec2;
 }
 
 export class RectCollider extends Collider {
-  public override getCollision(other: Collider): Vec2<boolean> {
-    const overlapsX =
-      this.position.x < other.position.x + other.width &&
-      this.position.x + this.width > other.position.x;
+  public override getOverlap(
+    thisPosition: Vec2,
+    other: Collider,
+    otherPosition: Vec2,
+  ): Vec2 {
+    const overlapX =
+      Math.min(thisPosition.x + this.width, otherPosition.x + other.width) -
+      Math.max(thisPosition.x, otherPosition.x);
 
-    const overlapsY =
-      this.position.y < other.position.y + other.height &&
-      this.position.y + this.height > other.position.y;
+    const overlapY =
+      Math.min(thisPosition.y + this.height, otherPosition.y + other.height) -
+      Math.max(thisPosition.y, otherPosition.y);
 
-    const touchingX =
-      (this.position.x + this.width === other.position.x ||
-        this.position.x === other.position.x + other.width) &&
-      overlapsY;
-
-    const touchingY =
-      (this.position.y + this.height === other.position.y ||
-        this.position.y === other.position.y + other.height) &&
-      overlapsX;
-
-    return new Vec2(touchingX, touchingY);
+    return new Vec2(overlapX, overlapY);
   }
 }
 
 export class RectInsideCollider extends Collider {
-  public override getCollision(other: Collider) {
-    const overlapsY =
-      other.position.y < this.position.y + this.height &&
-      other.position.y + other.height > this.position.y;
+  public override getOverlap(
+    thisPosition: Vec2,
+    other: Collider,
+    otherPosition: Vec2,
+  ): Vec2 {
+    const overlapX = Math.max(
+      thisPosition.x - otherPosition.x,
+      otherPosition.x + other.width - (thisPosition.x + this.width),
+      0,
+    );
 
-    const overlapsX =
-      other.position.x < this.position.x + this.width &&
-      other.position.x + other.width > this.position.x;
+    const overlapY = Math.max(
+      thisPosition.y - otherPosition.y,
+      otherPosition.y + other.height - (thisPosition.y + this.height),
+      0,
+    );
 
-    const touchingX =
-      (other.position.x <= this.position.x ||
-        other.position.x + other.width >= this.position.x + this.width) &&
-      overlapsY;
-    const touchingY =
-      (other.position.y <= this.position.y ||
-        other.position.y + other.height >= this.position.y + this.height) &&
-      overlapsX;
-
-    return new Vec2(touchingX, touchingY);
+    return new Vec2(overlapX, overlapY);
   }
 }

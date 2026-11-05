@@ -10,10 +10,25 @@ let disks: DiskEntity[] | undefined;
 
 tick(20, () => {
   if (!screenCollider || !disks) return;
-  for (const disk of disks) {
-    disk.state.collide(screenCollider.getCollision(disk.collider));
-    for (const other of disks) {
-      disk.state.collide(disk.collider.getCollision(other.collider));
+  for (const [i, disk] of disks.entries()) {
+    const currentOverlap = screenCollider.getOverlap(
+      Vec2.zero(),
+      disk.collider,
+      disk.state.position,
+    );
+    disk.state.collideBoundary(currentOverlap);
+    for (const other of disks.slice(0, i)) {
+      const currentOverlap = disk.collider.getOverlap(
+        disk.state.position,
+        other.collider,
+        other.state.position,
+      );
+      const previousOverlap = disk.collider.getOverlap(
+        disk.state.previousPosition,
+        other.collider,
+        other.state.previousPosition,
+      );
+      disk.state.collide(currentOverlap, previousOverlap, other.state);
     }
   }
   for (const disk of disks) disk.state.advancePosition();
@@ -24,7 +39,7 @@ new p5((p: p5) => {
     p.createCanvas(p.windowWidth - 5, p.windowHeight - 5);
     p.noStroke();
     const ctx = new GameContext(p);
-    screenCollider = new RectInsideCollider(p.width, p.height, Vec2.zero());
+    screenCollider = new RectInsideCollider(p.width, p.height);
     disks = new DiskFactory(ctx).populateRandom(10);
   };
 

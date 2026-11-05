@@ -3,30 +3,58 @@ import { Vec2 } from "../vec2";
 import { RectCollider } from "./collider";
 
 export class DiskState {
+  public previousPosition: Vec2;
   public constructor(
-    public position: Vec2<number>,
-    public speed: Vec2<number>,
-  ) {}
+    public position: Vec2,
+    public speed: Vec2,
+  ) {
+    this.previousPosition = this.position.copy();
+  }
 
   public advancePosition() {
+    this.previousPosition = this.position.copy();
     this.position.x += this.speed.x;
     this.position.y += this.speed.y;
   }
 
-  public collide(collision: Vec2<boolean>) {
-    if (collision.x) this.speed.x *= -1;
-    if (collision.y) this.speed.y *= -1;
+  public collideBoundary(currentOverlap: Vec2) {
+    if (currentOverlap.x > 0) {
+      this.position.x -= currentOverlap.x * Math.sign(this.speed.x);
+      this.speed.x *= -1;
+    }
+
+    if (currentOverlap.y > 0) {
+      this.position.y -= currentOverlap.y * Math.sign(this.speed.y);
+      this.speed.y *= -1;
+    }
+  }
+
+  public collide(
+    currentOverlap: Vec2,
+    previousOverlap: Vec2,
+    other?: DiskState,
+  ) {
+    const isColliding = currentOverlap.x > 0 && currentOverlap.y > 0;
+
+    const wasColliding = previousOverlap.x > 0 && previousOverlap.y > 0;
+
+    if (!isColliding || wasColliding) return;
+
+    if (currentOverlap.x <= currentOverlap.y) {
+      this.position.x -= currentOverlap.x * Math.sign(this.speed.x);
+      this.speed.x *= -1;
+      if (other) other.speed.x *= -1;
+    } else {
+      this.position.y -= currentOverlap.y * Math.sign(this.speed.y);
+      this.speed.y *= -1;
+      if (other) other.speed.y *= -1;
+    }
   }
 }
 
 export class DiskEntity extends Entity<DiskState> {
   public constructor(ctx: GameContext, state: DiskState) {
-    super(
-      ctx,
-      new DiskAsset(ctx.rendering),
-      new RectCollider(40, 32, state.position),
-      state,
-    );
+    super(ctx, new DiskAsset(ctx.rendering), new RectCollider(40, 32), state);
   }
 
   public override render(): void {
