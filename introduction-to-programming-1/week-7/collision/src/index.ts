@@ -1,17 +1,18 @@
 import p5 from "p5";
-import { RectInsideCollider } from "./entities/collider";
 import { Vec2 } from "./vec2";
 import { GameContext } from "./entities";
 import { DiskEntity, DiskFactory } from "./entities/disc";
 import { tick } from "./tick";
+import { RectCollider } from "./entities/collider";
+if (import.meta.hot) import.meta.hot.accept();
 
-let screenCollider: RectInsideCollider | undefined;
+let screenCollider: RectCollider | undefined;
 let disks: DiskEntity[] | undefined;
 
 tick(20, () => {
   if (!screenCollider || !disks) return;
   for (const [i, disk] of disks.entries()) {
-    const currentOverlap = screenCollider.getOverlap(
+    const currentOverlap = screenCollider.getBoundaryOverlap(
       Vec2.zero(),
       disk.collider,
       disk.state.position,
@@ -39,8 +40,8 @@ new p5((p: p5) => {
     p.createCanvas(p.windowWidth - 5, p.windowHeight - 5);
     p.noStroke();
     const ctx = new GameContext(p);
-    screenCollider = new RectInsideCollider(p.width, p.height);
-    disks = new DiskFactory(ctx).populateRandom(10);
+    screenCollider = new RectCollider(p.width, p.height);
+    disks = new DiskFactory(ctx).populateRandom(100);
   };
 
   p.draw = () => {

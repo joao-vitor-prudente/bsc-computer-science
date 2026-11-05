@@ -28,26 +28,23 @@ export class RectCollider extends Collider {
 
     return new Vec2(overlapX, overlapY);
   }
-}
 
-export class RectInsideCollider extends Collider {
-  public override getOverlap(
+  public getBoundaryOverlap(
     thisPosition: Vec2,
     other: Collider,
     otherPosition: Vec2,
   ): Vec2 {
-    const overlapX = Math.max(
-      thisPosition.x - otherPosition.x,
-      otherPosition.x + other.width - (thisPosition.x + this.width),
-      0,
+    return new Vec2(
+      Math.max(
+        thisPosition.x - otherPosition.x,
+        otherPosition.x + other.width - (thisPosition.x + this.width),
+        0,
+      ),
+      Math.max(
+        thisPosition.y - otherPosition.y,
+        otherPosition.y + other.height - (thisPosition.y + this.height),
+        0,
+      ),
     );
-
-    const overlapY = Math.max(
-      thisPosition.y - otherPosition.y,
-      otherPosition.y + other.height - (thisPosition.y + this.height),
-      0,
-    );
-
-    return new Vec2(overlapX, overlapY);
   }
 }

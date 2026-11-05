@@ -17,14 +17,13 @@ export class DiskState {
     this.position.y += this.speed.y;
   }
 
-  public collideBoundary(currentOverlap: Vec2) {
-    if (currentOverlap.x > 0) {
-      this.position.x -= currentOverlap.x * Math.sign(this.speed.x);
+  public collideBoundary(overlap: Vec2) {
+    if (overlap.x > 0) {
+      this.position.x += this.position.x < 0 ? overlap.x : -overlap.x;
       this.speed.x *= -1;
     }
-
-    if (currentOverlap.y > 0) {
-      this.position.y -= currentOverlap.y * Math.sign(this.speed.y);
+    if (overlap.y > 0) {
+      this.position.y += this.position.y < 0 ? overlap.y : -overlap.y;
       this.speed.y *= -1;
     }
   }
@@ -86,24 +85,48 @@ class DiskAsset extends Asset {
 export class DiskFactory {
   public constructor(private readonly ctx: GameContext) {}
   public populateRandom(n: number): DiskEntity[] {
-    return Array.from({ length: n }, () => {
+    const entities = Array.from({ length: n }, () => {
       const speedX = this.ctx.rendering.p.random() > 0.5 ? 1 : -1;
       const speedY = this.ctx.rendering.p.random() > 0.5 ? 1 : -1;
       const state = new DiskState(Vec2.zero(), new Vec2(speedX, speedY));
       const entity = new DiskEntity(this.ctx, state);
-      entity.state.position.x = Math.floor(
-        this.ctx.rendering.p.random(
-          0,
-          this.ctx.rendering.p.width - entity.collider.width,
-        ),
-      );
-      entity.state.position.y = Math.floor(
-        this.ctx.rendering.p.random(
-          0,
-          this.ctx.rendering.p.height - entity.collider.height,
-        ),
-      );
       return entity;
     });
+    entities.forEach((entity, i) => {
+      let position: Vec2;
+      let isColliding = false;
+      let attempts = 0;
+      const maxAttempts = 1000;
+      do {
+        isColliding = false;
+        const x = this.ctx.rendering.p.random(
+          0,
+          this.ctx.rendering.p.width - entity.collider.width,
+        );
+        const y = this.ctx.rendering.p.random(
+          0,
+          this.ctx.rendering.p.height - entity.collider.height,
+        );
+        position = new Vec2(x, y);
+        for (const other of entities.slice(0, i)) {
+          const overlap = entity.collider.getOverlap(
+            position,
+            other.collider,
+            other.state.position,
+          );
+          if (overlap.x > 0 && overlap.y > 0) {
+            isColliding = true;
+            break;
+          }
+        }
+        attempts++;
+        if (attempts >= maxAttempts && isColliding) {
+          throw new Error("Could not find a non-overlapping position.");
+        }
+      } while (isColliding);
+      entity.state.position = position;
+    });
+
+    return entities;
   }
 }
