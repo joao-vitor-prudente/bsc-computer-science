@@ -70,8 +70,6 @@ export class DiskEntity extends Entity<DiskState> {
 class DiskAsset extends Asset {
   public override draw() {
     this.ctx.p.stroke("white");
-    this.ctx.p.fill("transparent");
-    this.ctx.p.rect(0, 0, 40, 32);
     this.ctx.p.fill("white");
     this.ctx.p.textSize(18);
     this.ctx.p.text("DVD", 0, 15);

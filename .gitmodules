@@ -1,0 +1,3 @@
+[submodule "fundamentals-of-computer-science/fundamentals-of-computer-science/week-7/automaton-simulator"]
+	path = fundamentals-of-computer-science/fundamentals-of-computer-science/week-7/automaton-simulator
+	url = git@github.com:kdickerson/automatonSimulator.git
