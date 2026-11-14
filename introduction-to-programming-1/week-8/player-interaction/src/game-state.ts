@@ -30,12 +30,16 @@ export interface TreeState {
 
 export interface GroundState {
   position: Vec2;
-  size: Size;
+  width: number;
 }
 
 export interface CanionState {
   position: Vec2;
-  size: Size;
+  width: number;
+}
+
+export interface CameraState {
+  positionX: number;
 }
 
 export interface GameState {
@@ -44,9 +48,11 @@ export interface GameState {
   trees: TreeState[];
   grounds: GroundState[];
   canions: CanionState[];
+  camera: CameraState;
 }
 
 export const initialGameState: GameState = {
+  camera: { positionX: 0 },
   player: {
     animationProgress: 25,
     score: 0,
@@ -63,52 +69,20 @@ export const initialGameState: GameState = {
   },
   mushrooms: [
     {
-      position: { x: 600, y: constants.scenery.groundHeight },
-      collider: {
-        width: constants.scenery.mushroomWidth,
-        height: constants.scenery.mushroomHeight,
-      },
+      position: { x: 600, y: 500 },
+      collider: { width: 60, height: 80 },
     },
     {
-      position: { x: 800, y: constants.scenery.groundHeight },
-      collider: {
-        width: constants.scenery.mushroomWidth,
-        height: constants.scenery.mushroomHeight,
-      },
+      position: { x: 800, y: 500 },
+      collider: { width: 60, height: 80 },
     },
   ],
-  trees: [
-    {
-      position: { x: 800, y: constants.scenery.groundHeight },
-      trunkHeight: 100,
-    },
-  ],
+  trees: [{ position: { x: 800, y: 500 }, trunkHeight: 100 }],
   grounds: [
-    {
-      position: { x: 0, y: constants.scenery.groundHeight },
-      size: {
-        width: 300,
-        height: constants.window.height - constants.scenery.groundHeight,
-      },
-    },
-    {
-      position: {
-        x: 500,
-        y: constants.scenery.groundHeight,
-      },
-      size: {
-        width: constants.window.width - 500,
-        height: constants.window.height - constants.scenery.groundHeight,
-      },
-    },
+    { position: { x: -10, y: 0 }, width: 10 },
+    { position: { x: 0, y: 500 }, width: 300 },
+    { position: { x: 500, y: 500 }, width: 1000 },
+    { position: { x: 1500, y: 0 }, width: 10 },
   ],
-  canions: [
-    {
-      position: { x: 300, y: constants.scenery.groundHeight },
-      size: {
-        width: 200,
-        height: constants.window.height - constants.scenery.groundHeight,
-      },
-    },
-  ],
+  canions: [{ position: { x: 300, y: 500 }, width: 200 }],
 };

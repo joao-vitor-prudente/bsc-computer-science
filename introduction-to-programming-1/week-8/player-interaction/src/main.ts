@@ -8,7 +8,6 @@ import { drawMushroom } from "./assets/scenary/mushroom";
 import { drawPlayer } from "./assets/player";
 import { constants } from "./constants";
 import { initialInputState } from "./input-input";
-import { drawMushroomTooltip } from "./assets/hud/mushroom-tooltip";
 import { drawScore } from "./assets/hud/score";
 import { initialGameState } from "./game-state";
 import type { Vec2 } from "./vec2";
@@ -19,6 +18,7 @@ import { updateCollisions } from "./systems/collision";
 import { updateAnimation } from "./systems/animation";
 import { isPlayerDead, resetGame } from "./systems/death";
 import { drawCanion } from "./assets/scenary/canion";
+import { updateCamera } from "./systems/camera";
 if (import.meta.hot) import.meta.hot.accept();
 
 let gameState = structuredClone(initialGameState);
@@ -38,6 +38,8 @@ function updateGame() {
 
   updateAnimation(gameState);
 
+  updateCamera(gameState);
+
   if (isPlayerDead(gameState)) {
     gameState = resetGame();
   }
@@ -47,7 +49,10 @@ setInterval(updateGame, 1000 * constants.gameTickInterval);
 
 new p5((p: p5) => {
   p.setup = () => {
+    constants.window.width = p.windowWidth - 50;
+    constants.window.height = p.windowHeight - 50;
     p.createCanvas(constants.window.width, constants.window.height);
+    p.createGraphics()
     p.noStroke();
   };
 
@@ -57,15 +62,19 @@ new p5((p: p5) => {
     translate(p, { x: 600, y: 50 }, drawCloud);
     translate(p, { x: 300, y: 190 }, drawCloud);
 
-    gameState.canions.forEach(({ position, size }) =>
-      translate(p, position, (p) => drawCanion(p, size)),
-    );
-    gameState.grounds.forEach(({ position, size }) =>
-      translate(p, position, (p) => drawGround(p, size)),
-    );
-    gameState.trees.forEach(({ position, trunkHeight }) =>
-      translate(p, position, (p) => drawTree(p, trunkHeight)),
-    );
+    p.push();
+    p.translate(-gameState.camera.positionX, 0);
+    gameState.canions.forEach(({ position, width }) => {
+      const size = { height: p.height - position.y, width };
+      translate(p, position, (p) => drawCanion(p, size));
+    });
+    gameState.grounds.forEach(({ position, width }) => {
+      const size = { height: p.height - position.y, width };
+      translate(p, position, (p) => drawGround(p, size));
+    });
+    gameState.trees.forEach(({ position, trunkHeight }) => {
+      translate(p, position, (p) => drawTree(p, trunkHeight));
+    });
     gameState.mushrooms.forEach(({ position }) => {
       translate(p, position, drawMushroom);
     });
@@ -77,6 +86,7 @@ new p5((p: p5) => {
       p.scale(-1, 1);
     }
     drawPlayer(p, gameState.player.speed.x, gameState.player.animationProgress);
+    p.pop();
     p.pop();
 
     translate(p, { x: constants.window.width - 60, y: 0 }, (p) =>

@@ -1,14 +1,10 @@
 import type p5 from "p5";
 import { theme } from "../../theme";
 import type { Size } from "../../game-state";
-import { constants } from "../../constants";
 
 export function drawCanion(p: p5, size: Size) {
   p.push();
-  p.scale(
-    size.width / 90,
-    size.height / (constants.window.height - constants.scenery.groundHeight),
-  );
+  p.scale(size.width / 90, size.height / 144);
   p.fill(theme.stone600);
   p.rect(0, 0, 90, p.height);
 

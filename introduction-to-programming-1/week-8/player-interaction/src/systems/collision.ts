@@ -11,7 +11,7 @@ function updateGroundCollisions(state: GameState) {
         state.player.position,
         state.player.collider,
       ),
-      ground.size,
+      { width: ground.width, height: Infinity },
       ground.position,
     );
     const previousOverlap = getOverlap(
@@ -20,7 +20,7 @@ function updateGroundCollisions(state: GameState) {
         state.player.previousPosition,
         state.player.collider,
       ),
-      ground.size,
+      { width: ground.width, height: Infinity },
       ground.position,
     );
     resolveCollision(state.player, currentOverlap, previousOverlap);

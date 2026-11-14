@@ -1,15 +1,10 @@
 export const constants = {
   gameTickInterval: 0.05, // s
-  window: {
-    width: 1024, // px
-    height: 576, // px
-  },
-  scenery: {
-    groundHeight: 432, // px
-    mushroomWidth: 60, //px
-    mushroomHeight: 80, //px
-  },
   pixelsPerMeter: 64,
+  window: {
+    width: 0,
+    height: 0,
+  },
   player: {
     height: 150, // px
     width: 20, // px
