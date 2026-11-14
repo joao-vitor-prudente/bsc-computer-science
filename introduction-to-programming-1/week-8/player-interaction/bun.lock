@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "tranquil-grassland",
+      "name": "player-interaction",
       "dependencies": {
         "p5": "^2.3.4",
       },

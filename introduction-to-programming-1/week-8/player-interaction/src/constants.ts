@@ -14,8 +14,8 @@ export const constants = {
     height: 150, // px
     width: 20, // px
     walkingAcceleration: 10, // m/s^2
-    maxSpeed: 4, // m/s
-    jumpSpeed: 5, // m/s
+    maxSpeed: 3, // m/s
+    jumpSpeed: 6, // m/s
     gravityAcceleration: 10, // m/s^2
     animationRange: 100, // dimentionless
     animationSpeed: 5, // m/s

@@ -1,5 +1,5 @@
 {
-  "name": "tranquil-grassland",
+  "name": "player-interaction",
   "module": "index.ts",
   "type": "module",
   "private": true,

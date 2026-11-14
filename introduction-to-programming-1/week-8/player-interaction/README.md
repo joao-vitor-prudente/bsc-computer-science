@@ -1,4 +1,4 @@
-# tranquil-grassland
+# player-interaction
 
 To install dependencies:
 
@@ -9,7 +9,7 @@ bun install
 To run:
 
 ```bash
-bun run index.ts
+bun run dev
 ```
 
 To type check:
