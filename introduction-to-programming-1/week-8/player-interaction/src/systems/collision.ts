@@ -1,69 +1,121 @@
-import { constants } from "../constants";
-import type { GameState } from "../game-state";
+import type { Size, GameState, PlayerState } from "../game-state";
+import type { Vec2 } from "../vec2";
 
-function isOverlappingCanyon(
-  player: GameState["player"],
-  canion: GameState["canions"][number],
-): boolean {
-  const left = canion.position.x;
-  const right = left + constants.scenery.canionWidth;
+function updateGroundCollisions(state: GameState) {
+  state.player.grounded = false;
 
-  return (
-    player.position.x + constants.player.width > left &&
-    player.position.x < right
-  );
-}
-
-export function resolveGroundCollision(state: GameState) {
-  const { player } = state;
-
-  const overCanion = state.canions.some((canion) =>
-    isOverlappingCanyon(player, canion),
-  );
-
-  if (!overCanion && player.position.y >= constants.scenery.groundHeight) {
-    player.position.y = constants.scenery.groundHeight;
-    player.speed.y = 0;
-    player.acceleration.y = 0;
-    player.grounded = true;
-  } else {
-    player.grounded = false;
+  for (const ground of state.grounds) {
+    const currentOverlap = getOverlap(
+      state.player.collider,
+      translateColliderFromBottomLeft(
+        state.player.position,
+        state.player.collider,
+      ),
+      ground.size,
+      ground.position,
+    );
+    const previousOverlap = getOverlap(
+      state.player.collider,
+      translateColliderFromBottomLeft(
+        state.player.previousPosition,
+        state.player.collider,
+      ),
+      ground.size,
+      ground.position,
+    );
+    resolveCollision(state.player, currentOverlap, previousOverlap);
   }
 }
 
-export function resolveCanyonWallCollisions(state: GameState) {
-  const { player } = state;
+function updateMushroomCollisions(state: GameState) {
+  for (const [index, mushroom] of state.mushrooms.entries()) {
+    const currentOverlap = getOverlap(
+      state.player.collider,
+      translateColliderFromBottomMiddle(
+        state.player.position,
+        state.player.collider,
+      ),
+      mushroom.collider,
+      mushroom.position,
+    );
+    if (currentOverlap.x < 0 || currentOverlap.y < 0) continue;
 
-  if (player.position.y <= constants.scenery.groundHeight) {
-    return;
-  }
-
-  const canion = state.canions.find((canion) =>
-    isOverlappingCanyon(player, canion),
-  );
-
-  if (!canion) return;
-
-  const left = canion.position.x;
-  const right = left + constants.scenery.canionWidth;
-
-  if (player.position.x < left && player.speed.x < 0) {
-    player.position.x = left;
-    player.speed.x = 0;
-    player.acceleration.x = 0;
-  }
-
-  if (
-    player.position.x + constants.player.width > right &&
-    player.speed.x > 0
-  ) {
-    player.position.x = right - constants.player.width;
-    player.speed.x = 0;
-    player.acceleration.x = 0;
+    state.player.score++;
+    state.mushrooms.splice(index, 1);
+    break;
   }
 }
 
 export function updateCollisions(state: GameState) {
-  resolveCanyonWallCollisions(state);
-  resolveGroundCollision(state);
+  updateGroundCollisions(state);
+  updateMushroomCollisions(state);
+}
+
+function translateColliderFromBottomLeft(position: Vec2, collider: Size): Vec2 {
+  return { x: position.x, y: position.y - collider.height };
+}
+
+function translateColliderFromBottomMiddle(
+  position: Vec2,
+  collider: Size,
+): Vec2 {
+  return {
+    x: position.x + collider.width / 2,
+    y: position.y - collider.height,
+  };
+}
+
+function getOverlap(
+  thisCollider: Size,
+  thisPosition: Vec2,
+  otherCollider: Size,
+  otherPosition: Vec2,
+): Vec2 {
+  const overlapX =
+    Math.min(
+      thisPosition.x + thisCollider.width,
+      otherPosition.x + otherCollider.width,
+    ) - Math.max(thisPosition.x, otherPosition.x);
+
+  const overlapY =
+    Math.min(
+      thisPosition.y + thisCollider.height,
+      otherPosition.y + otherCollider.height,
+    ) - Math.max(thisPosition.y, otherPosition.y);
+
+  return { x: overlapX, y: overlapY };
+}
+
+function resolveCollision(
+  playerState: PlayerState,
+  currentOverlap: Vec2,
+  previousOverlap: Vec2,
+): void {
+  const overlappingX = currentOverlap.x > 0;
+  const overlappingY = currentOverlap.y > 0;
+
+  // Came from above this slab (or was already standing on its top face).
+  if (
+    overlappingX &&
+    currentOverlap.y >= 0 &&
+    previousOverlap.y <= 0 &&
+    playerState.speed.y >= 0
+  ) {
+    if (overlappingY) {
+      playerState.position.y -= currentOverlap.y;
+      playerState.speed.y = 0;
+    }
+    playerState.grounded = true;
+    return;
+  }
+
+  if (!overlappingX || !overlappingY) return;
+
+  if (previousOverlap.y > 0 || currentOverlap.x <= currentOverlap.y) {
+    playerState.position.x -= currentOverlap.x * Math.sign(playerState.speed.x);
+    playerState.speed.x = 0;
+  } else {
+    playerState.position.y -= currentOverlap.y * Math.sign(playerState.speed.y);
+    playerState.speed.y = 0;
+  }
 }

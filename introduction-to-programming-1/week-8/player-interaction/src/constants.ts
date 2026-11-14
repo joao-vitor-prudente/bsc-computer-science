@@ -6,8 +6,8 @@ export const constants = {
   },
   scenery: {
     groundHeight: 432, // px
-    canionWidth: 180, //px
     mushroomWidth: 60, //px
+    mushroomHeight: 80, //px
   },
   pixelsPerMeter: 64,
   player: {

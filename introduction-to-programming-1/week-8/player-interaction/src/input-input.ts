@@ -1,4 +1,4 @@
-export type InputAction = { type: "jump" } | { type: "eat" };
+export type InputAction = { type: "jump" };
 
 export interface InputState {
   hold: { left: boolean; right: boolean };

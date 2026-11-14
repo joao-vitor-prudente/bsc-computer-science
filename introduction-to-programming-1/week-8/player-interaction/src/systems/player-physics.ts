@@ -12,6 +12,9 @@ export function updatePlayerPhysics(player: GameState["player"]) {
 
   player.speed.y += player.acceleration.y * constants.gameTickInterval;
 
+  player.previousPosition.x = player.position.x;
+  player.previousPosition.y = player.position.y;
+
   player.position.x +=
     player.speed.x * constants.gameTickInterval * constants.pixelsPerMeter;
 

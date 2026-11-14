@@ -1,16 +1,10 @@
 import type p5 from "p5";
 import { theme } from "../../theme";
+import type { Size } from "../../game-state";
 
-export function drawGround(p: p5) {
-  p.push();
-  p.fill(theme.green600);
-  p.rect(0, 0, p.width, p.height / 12);
-  p.translate(0, p.height / 12);
+export function drawGround(p: p5, size: Size) {
   p.fill(theme.green500);
-  p.rect(0, 0, p.width, p.height / 12);
-  p.translate(0, p.height / 12);
-  p.fill(theme.green400);
-  p.rect(0, 0, p.width, p.height / 12);
-  p.translate(0, p.height / 12);
-  p.pop();
+  p.rect(0, 0, size.width, 32);
+  p.fill(theme.brown500);
+  p.rect(0, 32, size.width, size.height - 32);
 }

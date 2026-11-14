@@ -3,7 +3,6 @@ import { drawGround } from "./assets/scenary/ground";
 import { drawSky } from "./assets/scenary/sky";
 import { drawCloud } from "./assets/scenary/cloud";
 import { drawSun } from "./assets/scenary/sun";
-import { drawCanion } from "./assets/scenary/canion";
 import { drawTree } from "./assets/scenary/tree";
 import { drawMushroom } from "./assets/scenary/mushroom";
 import { drawPlayer } from "./assets/player";
@@ -14,15 +13,12 @@ import { drawScore } from "./assets/hud/score";
 import { initialGameState } from "./game-state";
 import type { Vec2 } from "./vec2";
 import { updateInput } from "./systems/input";
-import {
-  isOverlappingMushroom,
-  updateInteractions,
-} from "./systems/interaction";
 import { updatePlayerMovement } from "./systems/player-movement";
 import { updatePlayerPhysics } from "./systems/player-physics";
 import { updateCollisions } from "./systems/collision";
 import { updateAnimation } from "./systems/animation";
 import { isPlayerDead, resetGame } from "./systems/death";
+import { drawCanion } from "./assets/scenary/canion";
 if (import.meta.hot) import.meta.hot.accept();
 
 let gameState = structuredClone(initialGameState);
@@ -33,8 +29,6 @@ function updateGame() {
   const actions = inputState.queue.splice(0);
 
   updateInput(gameState.player, actions);
-
-  updateInteractions(gameState, actions);
 
   updatePlayerMovement(gameState.player, inputState.hold);
 
@@ -62,19 +56,18 @@ new p5((p: p5) => {
     translate(p, { x: 70, y: 70 }, drawSun);
     translate(p, { x: 600, y: 50 }, drawCloud);
     translate(p, { x: 300, y: 190 }, drawCloud);
-    translate(p, { x: 0, y: constants.scenery.groundHeight }, drawGround);
 
-    gameState.canions.forEach(({ position }) =>
-      translate(p, position, drawCanion),
+    gameState.canions.forEach(({ position, size }) =>
+      translate(p, position, (p) => drawCanion(p, size)),
+    );
+    gameState.grounds.forEach(({ position, size }) =>
+      translate(p, position, (p) => drawGround(p, size)),
     );
     gameState.trees.forEach(({ position, trunkHeight }) =>
       translate(p, position, (p) => drawTree(p, trunkHeight)),
     );
     gameState.mushrooms.forEach(({ position }) => {
       translate(p, position, drawMushroom);
-      if (isOverlappingMushroom(gameState.player.position, position)) {
-        translate(p, position, drawMushroomTooltip);
-      }
     });
 
     p.push();
@@ -96,7 +89,6 @@ new p5((p: p5) => {
     if (event.key === "a") inputState.hold.left = true;
     if (event.key === "d") inputState.hold.right = true;
     if (event.key === " ") inputState.queue.push({ type: "jump" });
-    if (event.key === "e") inputState.queue.push({ type: "eat" });
   };
 
   p.keyReleased = (event) => {
