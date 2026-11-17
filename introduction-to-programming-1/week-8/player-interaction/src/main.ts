@@ -1,29 +1,30 @@
 import p5 from "p5";
-import { drawGround } from "./assets/scenary/ground";
-import { drawSky } from "./assets/scenary/sky";
+
+import { drawScore } from "./assets/hud/score";
+import { drawPlayer } from "./assets/player";
+import { drawCanion } from "./assets/scenary/canion";
 import { drawCloud } from "./assets/scenary/cloud";
+import { drawGround } from "./assets/scenary/ground";
+import { drawMushroom } from "./assets/scenary/mushroom";
+import { drawSky } from "./assets/scenary/sky";
 import { drawSun } from "./assets/scenary/sun";
 import { drawTree } from "./assets/scenary/tree";
-import { drawMushroom } from "./assets/scenary/mushroom";
-import { drawPlayer } from "./assets/player";
 import { constants } from "./constants";
-import { initialInputState } from "./input-input";
-import { drawScore } from "./assets/hud/score";
 import { initialGameState } from "./game-state";
-import type { Vec2 } from "./vec2";
+import { initialInputState } from "./input-input";
+import { updateAnimation } from "./systems/animation";
+import { updateCamera } from "./systems/camera";
+import { updateCollisions } from "./systems/collision";
+import { isPlayerDead, resetGame } from "./systems/death";
 import { updateInput } from "./systems/input";
 import { updatePlayerMovement } from "./systems/player-movement";
 import { updatePlayerPhysics } from "./systems/player-physics";
-import { updateCollisions } from "./systems/collision";
-import { updateAnimation } from "./systems/animation";
-import { isPlayerDead, resetGame } from "./systems/death";
-import { drawCanion } from "./assets/scenary/canion";
-import { updateCamera } from "./systems/camera";
+import type { Vec2 } from "./vec2";
 if (import.meta.hot) import.meta.hot.accept();
 
 let gameState = structuredClone(initialGameState);
 
-let inputState = structuredClone(initialInputState);
+const inputState = structuredClone(initialInputState);
 
 function updateGame() {
   const actions = inputState.queue.splice(0);
@@ -52,7 +53,6 @@ new p5((p: p5) => {
     constants.window.width = p.windowWidth - 50;
     constants.window.height = p.windowHeight - 50;
     p.createCanvas(constants.window.width, constants.window.height);
-    p.createGraphics()
     p.noStroke();
   };
 
@@ -89,9 +89,7 @@ new p5((p: p5) => {
     p.pop();
     p.pop();
 
-    translate(p, { x: constants.window.width - 60, y: 0 }, (p) =>
-      drawScore(p, gameState.player.score),
-    );
+    translate(p, { x: constants.window.width - 60, y: 0 }, (p) => drawScore(p, gameState.player.score));
   };
 
   p.keyPressed = (event) => {

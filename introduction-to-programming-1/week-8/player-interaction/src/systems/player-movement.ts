@@ -2,10 +2,7 @@ import { constants } from "../constants";
 import type { GameState } from "../game-state";
 import type { InputState } from "../input-input";
 
-export function updatePlayerMovement(
-  player: GameState["player"],
-  input: InputState["hold"],
-) {
+export function updatePlayerMovement(player: GameState["player"], input: InputState["hold"]) {
   const movingLeft = input.left;
   const movingRight = input.right;
 
@@ -16,11 +13,9 @@ export function updatePlayerMovement(
 
   // Acceleration
   if (movingLeft || movingRight) {
-    player.acceleration.x =
-      (movingLeft ? -1 : 1) * constants.player.walkingAcceleration;
+    player.acceleration.x = (movingLeft ? -1 : 1) * constants.player.walkingAcceleration;
   } else {
-    player.acceleration.x =
-      -Math.sign(player.speed.x) * constants.player.stoppingAcceleration;
+    player.acceleration.x = -Math.sign(player.speed.x) * constants.player.stoppingAcceleration;
   }
 
   // Maximum speed
@@ -35,15 +30,9 @@ export function updatePlayerMovement(
   }
 
   // Velocity
-  const nextSpeedX =
-    player.speed.x + player.acceleration.x * constants.gameTickInterval;
+  const nextSpeedX = player.speed.x + player.acceleration.x * constants.gameTickInterval;
 
-  if (
-    !movingLeft &&
-    !movingRight &&
-    player.speed.x !== 0 &&
-    Math.sign(nextSpeedX) !== Math.sign(player.speed.x)
-  ) {
+  if (!movingLeft && !movingRight && player.speed.x !== 0 && Math.sign(nextSpeedX) !== Math.sign(player.speed.x)) {
     player.speed.x = 0;
     player.acceleration.x = 0;
   } else {

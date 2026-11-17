@@ -6,8 +6,7 @@ export function updateAnimation(state: GameState) {
 
   if (player.speed.x !== 0) {
     player.animationProgress =
-      (player.animationProgress + constants.player.animationSpeed) %
-      constants.player.animationRange;
+      (player.animationProgress + constants.player.animationSpeed) % constants.player.animationRange;
   } else {
     player.animationProgress = 25;
   }

@@ -1,6 +1,7 @@
 import type p5 from "p5";
-import { theme } from "../../theme";
+
 import type { Size } from "../../game-state";
+import { theme } from "../../theme";
 
 export function drawCanion(p: p5, size: Size) {
   p.push();

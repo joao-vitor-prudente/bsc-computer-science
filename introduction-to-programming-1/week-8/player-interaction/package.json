@@ -1,11 +1,14 @@
 {
   "name": "player-interaction",
-  "module": "index.ts",
-  "type": "module",
   "private": true,
+  "type": "module",
+  "module": "index.ts",
   "scripts": {
-    "typecheck": "bun check",
-    "dev": "bun --hot ./index.html"
+    "dev": "bun --hot ./index.html",
+    "build": "bun ./build.ts"
+  },
+  "dependencies": {
+    "p5": "^2.3.4"
   },
   "devDependencies": {
     "@types/bun": "latest",
@@ -13,8 +16,5 @@
   },
   "peerDependencies": {
     "typescript": "^7"
-  },
-  "dependencies": {
-    "p5": "^2.3.4"
   }
 }

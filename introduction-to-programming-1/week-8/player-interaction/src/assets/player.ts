@@ -1,16 +1,13 @@
 import type p5 from "p5";
-import { theme } from "../theme";
+
 import { constants } from "../constants";
+import { theme } from "../theme";
 
 export function drawPlayer(p: p5, speedX: number, animationProgress: number) {
   const speedFactor = Math.min(Math.abs(speedX) / constants.player.maxSpeed, 1);
 
   const angle =
-    Math.cos(
-      (animationProgress / constants.player.animationRange) * 2 * Math.PI,
-    ) *
-    (Math.PI / 6) *
-    speedFactor;
+    Math.cos((animationProgress / constants.player.animationRange) * 2 * Math.PI) * (Math.PI / 6) * speedFactor;
   p.push();
   p.fill(theme.brown600);
   p.translate(10, -100);

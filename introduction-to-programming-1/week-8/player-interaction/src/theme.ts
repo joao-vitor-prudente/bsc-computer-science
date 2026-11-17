@@ -23,5 +23,5 @@ export const theme = {
   red500: "#ef4444",
   red600: "#dc2626",
   skin100: "#e8beac",
-  skin200: "#cca595"
+  skin200: "#cca595",
 };

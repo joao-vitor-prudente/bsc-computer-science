@@ -1,4 +1,5 @@
 import type p5 from "p5";
+
 import { theme } from "../../theme";
 
 export function drawTree(p: p5, trunkHeight: number) {

@@ -1,2 +1,20 @@
 [serve.static]
 sourcemap = "linked"
+
+[fmt]
+printWidth = 120
+tabWidth = 2
+useTabs = false
+semi = true
+singleQuote = false
+trailingComma = "all"
+endOfLine = "lf"
+sortImports = true
+ignorePatterns = ["dist/"]
+
+[lint]
+typeAware = true
+ignorePatterns = ["dist/"]
+
+[lint.rules]
+"no-console" = "warn"

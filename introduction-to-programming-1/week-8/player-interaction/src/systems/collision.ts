@@ -1,4 +1,4 @@
-import type { Size, GameState, PlayerState } from "../game-state";
+import type { GameState, PlayerState, Size } from "../game-state";
 import type { Vec2 } from "../vec2";
 
 function updateGroundCollisions(state: GameState) {
@@ -7,19 +7,13 @@ function updateGroundCollisions(state: GameState) {
   for (const ground of state.grounds) {
     const currentOverlap = getOverlap(
       state.player.collider,
-      translateColliderFromBottomLeft(
-        state.player.position,
-        state.player.collider,
-      ),
+      translateColliderFromBottomLeft(state.player.position, state.player.collider),
       { width: ground.width, height: Infinity },
       ground.position,
     );
     const previousOverlap = getOverlap(
       state.player.collider,
-      translateColliderFromBottomLeft(
-        state.player.previousPosition,
-        state.player.collider,
-      ),
+      translateColliderFromBottomLeft(state.player.previousPosition, state.player.collider),
       { width: ground.width, height: Infinity },
       ground.position,
     );
@@ -31,10 +25,7 @@ function updateMushroomCollisions(state: GameState) {
   for (const [index, mushroom] of state.mushrooms.entries()) {
     const currentOverlap = getOverlap(
       state.player.collider,
-      translateColliderFromBottomMiddle(
-        state.player.position,
-        state.player.collider,
-      ),
+      translateColliderFromBottomMiddle(state.player.position, state.player.collider),
       mushroom.collider,
       mushroom.position,
     );
@@ -55,52 +46,31 @@ function translateColliderFromBottomLeft(position: Vec2, collider: Size): Vec2 {
   return { x: position.x, y: position.y - collider.height };
 }
 
-function translateColliderFromBottomMiddle(
-  position: Vec2,
-  collider: Size,
-): Vec2 {
+function translateColliderFromBottomMiddle(position: Vec2, collider: Size): Vec2 {
   return {
     x: position.x + collider.width / 2,
     y: position.y - collider.height,
   };
 }
 
-function getOverlap(
-  thisCollider: Size,
-  thisPosition: Vec2,
-  otherCollider: Size,
-  otherPosition: Vec2,
-): Vec2 {
+function getOverlap(thisCollider: Size, thisPosition: Vec2, otherCollider: Size, otherPosition: Vec2): Vec2 {
   const overlapX =
-    Math.min(
-      thisPosition.x + thisCollider.width,
-      otherPosition.x + otherCollider.width,
-    ) - Math.max(thisPosition.x, otherPosition.x);
+    Math.min(thisPosition.x + thisCollider.width, otherPosition.x + otherCollider.width) -
+    Math.max(thisPosition.x, otherPosition.x);
 
   const overlapY =
-    Math.min(
-      thisPosition.y + thisCollider.height,
-      otherPosition.y + otherCollider.height,
-    ) - Math.max(thisPosition.y, otherPosition.y);
+    Math.min(thisPosition.y + thisCollider.height, otherPosition.y + otherCollider.height) -
+    Math.max(thisPosition.y, otherPosition.y);
 
   return { x: overlapX, y: overlapY };
 }
 
-function resolveCollision(
-  playerState: PlayerState,
-  currentOverlap: Vec2,
-  previousOverlap: Vec2,
-): void {
+function resolveCollision(playerState: PlayerState, currentOverlap: Vec2, previousOverlap: Vec2): void {
   const overlappingX = currentOverlap.x > 0;
   const overlappingY = currentOverlap.y > 0;
 
   // Came from above this slab (or was already standing on its top face).
-  if (
-    overlappingX &&
-    currentOverlap.y >= 0 &&
-    previousOverlap.y <= 0 &&
-    playerState.speed.y >= 0
-  ) {
+  if (overlappingX && currentOverlap.y >= 0 && previousOverlap.y <= 0 && playerState.speed.y >= 0) {
     if (overlappingY) {
       playerState.position.y -= currentOverlap.y;
       playerState.speed.y = 0;
