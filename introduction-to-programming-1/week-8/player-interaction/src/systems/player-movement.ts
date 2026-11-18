@@ -1,8 +1,8 @@
 import { constants } from "../constants";
-import type { GameState } from "../game-state";
+import type { PlayerState } from "../game-state";
 import type { InputState } from "../input-input";
 
-export function updatePlayerMovement(player: GameState["player"], input: InputState["hold"]) {
+export function updatePlayerMovement(player: PlayerState, input: InputState["hold"]) {
   const movingLeft = input.left;
   const movingRight = input.right;
 

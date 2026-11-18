@@ -1,45 +1,54 @@
-import type { GameState, PlayerState, Size } from "../game-state";
+import type { Entity, GroundState, MushroomState, PlayerState, Size } from "../game-state";
 import type { Vec2 } from "../vec2";
 
-function updateGroundCollisions(state: GameState) {
-  state.player.grounded = false;
-
-  for (const ground of state.grounds) {
-    const currentOverlap = getOverlap(
-      state.player.collider,
-      translateColliderFromBottomLeft(state.player.position, state.player.collider),
-      { width: ground.width, height: Infinity },
-      ground.position,
-    );
-    const previousOverlap = getOverlap(
-      state.player.collider,
-      translateColliderFromBottomLeft(state.player.previousPosition, state.player.collider),
-      { width: ground.width, height: Infinity },
-      ground.position,
-    );
-    resolveCollision(state.player, currentOverlap, previousOverlap);
-  }
+function updateGroundCollision(ground: GroundState, player: PlayerState) {
+  const currentOverlap = getOverlap(
+    player.collider,
+    translateColliderFromBottomLeft(player.position, player.collider),
+    { width: ground.width, height: Infinity },
+    ground.position,
+  );
+  const previousOverlap = getOverlap(
+    player.collider,
+    translateColliderFromBottomLeft(player.previousPosition, player.collider),
+    { width: ground.width, height: Infinity },
+    ground.position,
+  );
+  resolveCollision(player, currentOverlap, previousOverlap);
 }
 
-function updateMushroomCollisions(state: GameState) {
-  for (const [index, mushroom] of state.mushrooms.entries()) {
-    const currentOverlap = getOverlap(
-      state.player.collider,
-      translateColliderFromBottomMiddle(state.player.position, state.player.collider),
-      mushroom.collider,
-      mushroom.position,
-    );
-    if (currentOverlap.x < 0 || currentOverlap.y < 0) continue;
+function updateMushroomCollision(mushroom: MushroomState, player: PlayerState) {
+  const currentOverlap = getOverlap(
+    player.collider,
+    translateColliderFromBottomMiddle(player.position, player.collider),
+    mushroom.collider,
+    mushroom.position,
+  );
+  if (currentOverlap.x < 0 || currentOverlap.y < 0) return false;
 
-    state.player.score++;
-    state.mushrooms.splice(index, 1);
-    break;
-  }
+  player.score++;
+  return true;
 }
 
-export function updateCollisions(state: GameState) {
-  updateGroundCollisions(state);
-  updateMushroomCollisions(state);
+export function updateCollisions(player: PlayerState, entities: Entity[]) {
+  player.grounded = false;
+  const entitiesToDelete = [];
+  for (const [index, entity] of entities.entries()) {
+    switch (entity.kind) {
+      case "ground": {
+        updateGroundCollision(entity, player);
+        break;
+      }
+      case "mushroom": {
+        const shouldDelete = updateMushroomCollision(entity, player);
+        if (shouldDelete) entitiesToDelete.push(index);
+        break;
+      }
+    }
+  }
+  for (const index of entitiesToDelete) {
+    entities.splice(index, 1);
+  }
 }
 
 function translateColliderFromBottomLeft(position: Vec2, collider: Size): Vec2 {

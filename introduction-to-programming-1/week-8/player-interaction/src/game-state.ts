@@ -1,4 +1,5 @@
 import { constants } from "./constants";
+import type { Level } from "./levels";
 import type { Vec2 } from "./vec2";
 
 export interface Size {
@@ -15,6 +16,7 @@ export interface PlayerState {
   acceleration: Vec2;
   direction: "left" | "right";
   grounded: boolean;
+  isDead: boolean;
   collider: Size;
 }
 
@@ -42,47 +44,52 @@ export interface CameraState {
   positionX: number;
 }
 
-export interface GameState {
+export type Entity =
+  | (MushroomState & { kind: "mushroom" })
+  | (TreeState & { kind: "tree" })
+  | (GroundState & { kind: "ground" })
+  | (CanionState & { kind: "canion" });
+
+export interface LevelState {
   player: PlayerState;
-  mushrooms: MushroomState[];
-  trees: TreeState[];
-  grounds: GroundState[];
-  canions: CanionState[];
   camera: CameraState;
+  level: Level;
+}
+
+export interface GameStats {
+  completedLevels: string[];
+}
+
+export interface StartState {
+  selectedLevelIndex: number;
+}
+
+export type GameState = GameStats & ((LevelState & { context: "level" }) | (StartState & { context: "start" }));
+
+export function getInitialLevelState(data: Level): LevelState {
+  return {
+    level: structuredClone(data),
+    camera: { positionX: 0 },
+    player: {
+      animationProgress: 25,
+      score: 0,
+      position: { x: 100, y: 0 },
+      previousPosition: { x: 100, y: 0 },
+      direction: "right",
+      speed: { x: 0, y: 0 },
+      acceleration: { x: 0, y: 0 },
+      grounded: false,
+      collider: {
+        width: constants.player.width,
+        height: constants.player.height,
+      },
+      isDead: false,
+    },
+  };
 }
 
 export const initialGameState: GameState = {
-  camera: { positionX: 0 },
-  player: {
-    animationProgress: 25,
-    score: 0,
-    position: { x: 100, y: 0 },
-    previousPosition: { x: 100, y: 0 },
-    direction: "right",
-    speed: { x: 0, y: 0 },
-    acceleration: { x: 0, y: 0 },
-    grounded: true,
-    collider: {
-      width: constants.player.width,
-      height: constants.player.height,
-    },
-  },
-  mushrooms: [
-    {
-      position: { x: 600, y: 500 },
-      collider: { width: 60, height: 80 },
-    },
-    {
-      position: { x: 800, y: 500 },
-      collider: { width: 60, height: 80 },
-    },
-  ],
-  trees: [{ position: { x: 800, y: 500 }, trunkHeight: 100 }],
-  grounds: [
-    { position: { x: -10, y: 0 }, width: 10 },
-    { position: { x: 0, y: 500 }, width: 300 },
-    { position: { x: 500, y: 500 }, width: 1000 },
-    { position: { x: 1500, y: 0 }, width: 10 },
-  ],
-  canions: [{ position: { x: 300, y: 500 }, width: 200 }],
+  completedLevels: [],
+  context: "start",
+  selectedLevelIndex: 0,
 };

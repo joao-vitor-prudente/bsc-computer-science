@@ -1,7 +1,7 @@
 import { constants } from "../constants";
-import type { GameState } from "../game-state";
+import type { PlayerState } from "../game-state";
 
-export function updatePlayerPhysics(player: GameState["player"]) {
+export function updatePlayerPhysics(player: PlayerState) {
   player.acceleration.y = player.grounded ? 0 : constants.player.gravityAcceleration;
 
   if (player.grounded) {

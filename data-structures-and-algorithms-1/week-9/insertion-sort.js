@@ -1,22 +1,32 @@
 function insertionSort(array) {
   for (let i = 1; i < array.length; i++) {
-    let j = i;
-    while (array[j - 1] > array[j] && j > 1) {
-      j--;
+    for (let j = i; j > 0 && array[j] < array[j - 1]; j--) {
+      swap(array, j, j - 1);
     }
-    swap(array, j - 1, j);
   }
+  return array;
 }
 
-function shift(array, i, j) {
-  if (i <= j) return;
-  const temp = array[i];
-  for (let k = 0; k <= i - j - 1; k++) {
-    array[i - k] = array[i - k - 1];
-  }
-  array[j] = temp;
+function swap(array, index1, index2) {
+  var x = array[index2];
+  array[index2] = array[index1];
+  array[index1] = x;
+  return array;
 }
 
-const array = [1, 5, 3, 6, 2, 6, 8, 2];
-insertionSort(array);
-console.log(array);
+function shift(array, index1, index2) {
+  if (index1 < index2) {
+    return array;
+  }
+  var x = array[index1];
+  for (var i = index1; i >= index2 + 1; i--) {
+    array[i] = array[i - 1];
+  }
+  array[index2] = x;
+  return array;
+}
+
+const array=[2,3,4,1,5]
+shift(array,5-1,3-1)
+shift(array,3-1,1-1)
+console.log(array)

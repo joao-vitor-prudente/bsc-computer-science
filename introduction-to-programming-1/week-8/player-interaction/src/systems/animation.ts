@@ -1,9 +1,7 @@
 import { constants } from "../constants";
-import type { GameState } from "../game-state";
+import type { PlayerState } from "../game-state";
 
-export function updateAnimation(state: GameState) {
-  const { player } = state;
-
+export function updateAnimation(player: PlayerState) {
   if (player.speed.x !== 0) {
     player.animationProgress =
       (player.animationProgress + constants.player.animationSpeed) % constants.player.animationRange;
