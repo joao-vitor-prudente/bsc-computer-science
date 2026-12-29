@@ -1,5 +1,5 @@
 import type { Entity, GroundState, MushroomState, PlayerState, Size } from "../game-state";
-import type { Vec2 } from "../vec2";
+import { Vec2 } from "../vec2";
 
 function updateGroundCollision(ground: GroundState, player: PlayerState) {
   const currentOverlap = getOverlap(
@@ -52,14 +52,11 @@ export function updateCollisions(player: PlayerState, entities: Entity[]) {
 }
 
 function translateColliderFromBottomLeft(position: Vec2, collider: Size): Vec2 {
-  return { x: position.x, y: position.y - collider.height };
+  return new Vec2(position.x, position.y - collider.height);
 }
 
 function translateColliderFromBottomMiddle(position: Vec2, collider: Size): Vec2 {
-  return {
-    x: position.x + collider.width / 2,
-    y: position.y - collider.height,
-  };
+  return new Vec2(position.x + collider.width / 2, position.y - collider.height);
 }
 
 function getOverlap(thisCollider: Size, thisPosition: Vec2, otherCollider: Size, otherPosition: Vec2): Vec2 {
@@ -71,7 +68,7 @@ function getOverlap(thisCollider: Size, thisPosition: Vec2, otherCollider: Size,
     Math.min(thisPosition.y + thisCollider.height, otherPosition.y + otherCollider.height) -
     Math.max(thisPosition.y, otherPosition.y);
 
-  return { x: overlapX, y: overlapY };
+  return new Vec2(overlapX, overlapY);
 }
 
 function resolveCollision(playerState: PlayerState, currentOverlap: Vec2, previousOverlap: Vec2): void {

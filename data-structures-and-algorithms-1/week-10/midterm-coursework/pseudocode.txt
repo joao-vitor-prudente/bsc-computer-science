@@ -1,0 +1,240 @@
+
+INTERFACES
+
+Interval consists of:
+    from: Integer
+    to: Integer
+
+BaseToken consists of:
+    characterInterval: Interval
+    kind: String
+
+WordToken consists of:
+    characterInterval: Interval
+    kind: String
+    value: String
+
+WhitespaceToken consists of:
+    characterInterval: Interval
+    kind: String
+    value: String
+
+PunctuationToken consists of:
+    characterInterval: Interval
+    kind: String
+    value: String
+    isSentenceEnding: Boolean
+
+Token consists of:
+    WordToken OR WhitespaceToken OR PunctuationToken
+
+BaseDiagnostic consists of:
+    tokenInterval: Interval
+    kind: String
+
+SentenceTooLong consists of:
+    tokenInterval: Interval
+    kind: String
+    sentenceLength: Integer
+
+Alliteration consists of:
+    tokenInterval: Interval
+    kind: String
+    suggestions: Array of String
+
+Repetition consists of:
+    tokenInterval: Interval
+    kind: String
+    suggestions: Array of String
+
+Diagnostic consists of:
+    SentenceTooLong OR Alliteration OR Repetition
+
+
+FUNCTIONS
+
+
+FUNCTION TokenizeText(text)
+    RETURN Tokenize text using an external linguistic library
+END FUNCTION
+
+
+FUNCTION ProvideDiagnostics(tokens)
+    new DynamicArray diagnostics(0)
+    
+    sentenceLengthDiagnostics <- ProvideSentenceLengthDiagnostics(tokens, 20)
+    FOR i <= LENGTH[sentenceLengthDiagnostics] - 1
+        diagnostics[LENGTH[diagnostics]] sentenceLengthDiagnostics[i]
+    END FOR
+
+    repetitionDiagnostics <- ProvideRepetitionDiagnostics(tokens)
+    FOR i <= LENGTH[repetitionDiagnostics] - 1
+        diagnostics[LENGTH[diagnostics]] repetitionDiagnostics[i]
+    END FOR
+
+    alliterationDiagnostics <- ProvideAlliterationDiagnostics(tokens)
+    FOR i <= LENGTH[alliterationDiagnostics] - 1
+        diagnostics[LENGTH[diagnostics]] alliterationDiagnostics[i]
+    END FOR
+
+    RETURN SortDiagnostics(diagnostics)
+END FUNCTION
+
+
+FUNCTION ProvideSentenceLengthDiagnostics(tokens, maxSentenceLength)
+    new DynamicArray diagnostics(0)
+
+    startOfSentenceIndex <- 0
+    currentSentenceWordCount <- 0
+
+    FOR i <= LENGTH[tokens] - 1
+        token <- tokens[i]
+
+        IF token.kind = "word" THEN
+            currentSentenceWordCount <- currentSentenceWordCount + 1
+        END IF
+
+        IF token.kind = "punctuation" AND token.isSentenceEnding THEN
+            IF currentSentenceWordCount > maxSentenceLength THEN
+                new SentenceTooLong diagnostic()
+                diagnostic.kind <- "sentence_too_long"
+                diagnostic.sentenceLength <- currentSentenceWordCount
+                diagnostic.tokenInterval.from <- startOfSentenceIndex
+                diagnostic.tokenInterval.to <- i + 1
+
+                diagnostics[LENGTH[diagnostics]] <- diagnostic
+            END IF
+
+            currentSentenceWordCount <- 0
+            startOfSentenceIndex <- i + 1
+        END IF
+    END FOR
+
+    IF currentSentenceWordCount > maxSentenceLength THEN
+        new SentenceTooLong diagnostic()
+        diagnostic.kind <- "sentence_too_long"
+        diagnostic.sentenceLength <- currentSentenceWordCount
+        diagnostic.tokenInterval.from <- startOfSentenceIndex
+        diagnostic.tokenInterval.to <- tokens.length
+
+        diagnostics[LENGTH[diagnostics]] <- diagnostic
+    END IF
+
+    RETURN diagnostics
+END FUNCTION
+
+
+FUNCTION ProvideRepetitionDiagnostics(tokens)
+    new DynamicArray diagnostics(0)
+
+    FOR i <= LENGTH(tokens) - 1
+        token <- tokens[i]
+
+        IF token.kind != "word" OR ShouldAllowRepetition(token.value) THEN
+            CONTINUE
+        END IF
+
+        FOR i + 1 <= j <= LENGTH(tokens) - 1
+            other <- tokens[j]
+
+            IF other.kind != "word" OR other.value != token.value THEN
+                CONTINUE
+            END IF
+
+            new Repetition diagnostic()
+            diagnostic.kind <- "repetition"
+            diagnostic.tokenInterval.from <- j
+            diagnostic.tokenInterval.to <- j + 1
+            diagnostic.suggestions <- ProvideSynonyms(token.value)
+
+            diagnostics[LENGTH[diagnostics]] <- diagnostic
+        END FOR
+    END FOR
+
+    RETURN diagnostics
+END FUNCTION
+
+
+FUNCTION ShouldAllowRepetition(word)
+    RETURN Check whether word exists in the external database
+END FUNCTION
+
+
+FUNCTION ProvideSynonyms(word)
+    RETURN Retrieve synonyms of word from the external database
+END FUNCTION
+
+
+FUNCTION ProvideAlliterationDiagnostics(tokens)
+    new DynamicArray diagnostics(0)
+
+    FOR i <= LENGTH(tokens) - 1
+        token <- tokens[i]
+
+        IF token.kind != "word" THEN
+            CONTINUE
+        END IF
+
+        otherIndex <- i + 1
+
+        WHILE otherIndex < LENGTH[tokens] AND tokens[otherIndex].kind != "word"
+            otherIndex <- otherIndex + 1
+        END WHILE
+
+        IF otherIndex >= LENGTH[tokens] THEN
+            CONTINUE
+        END IF
+
+        other <- tokens[otherIndex]
+
+        tokenInitialPhoneme <- ExtractInitialPhoneme(ConvertToIPA(token.value))
+        otherInitialPhoneme <- ExtractInitialPhoneme(ConvertToIPA(other.value))
+
+        IF tokenInitialPhoneme != otherInitialPhoneme THEN
+            CONTINUE
+        END IF
+
+        new Alliteration diagnostic()
+        diagnostic.kind <- "alliteration"
+        diagnostic.tokenInterval.from <- otherIndex
+        diagnostic.tokenInterval.to <- otherIndex + 1
+        diagnostic.suggestions <- ProvideSynonyms(other.value)
+
+        diagnostics[LENGHT[diagnostics]] <- diagnostic
+    END FOR
+
+    RETURN diagnostics
+END FUNCTION
+
+
+FUNCTION ExtractInitialPhoneme(ipa)
+    RETURN Extract the first phoneme from ipa using an external linguistic library
+END FUNCTION
+
+
+FUNCTION ConvertToIPA(word)
+    RETURN Retrieve IPA transcription of word from the external library
+END FUNCTION
+
+
+FUNCTION SortDiagnostics(diagnostics)
+    FOR 1 <= i <= LENGTH(diagnostics) - 1
+        j <- i
+
+        WHILE j > 0 AND diagnostics[j].tokenInterval.from < diagnostics[j - 1].tokenInterval.from
+            Swap(diagnostics, j, j - 1)
+            j <- j - 1
+        END WHILE
+    END FOR
+
+    RETURN diagnostics
+END FUNCTION
+
+
+FUNCTION Swap(array, index1, index2)
+    temporary <- array[index2]
+    array[index2] <- array[index1]
+    array[index1] <- temporary
+
+    RETURN array
+END FUNCTION

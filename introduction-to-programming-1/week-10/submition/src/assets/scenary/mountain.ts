@@ -2,16 +2,24 @@ import type p5 from "p5";
 
 import { theme } from "../../theme";
 
-export function drawMountain(p: p5) {
+export function drawMountain(p: p5, size: { width: number; height: number }) {
+  p.push();
+  p.scale(size.width / 100, size.height / 150);
   p.push();
   p.scale(0.8);
   drawPeak(p);
-  p.scale(1.1);
+  p.pop();
+
+  p.push();
   p.translate(30, 0);
   drawPeak(p);
+  p.pop();
+
+  p.push();
+  p.translate(70, 0);
   p.scale(0.8);
-  p.translate(60, 0);
   drawPeak(p);
+  p.pop();
   p.pop();
 }
 

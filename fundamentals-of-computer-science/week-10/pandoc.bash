@@ -1,0 +1,14 @@
+pandoc midterm-coursework.md \
+    --filter mermaid-filter \
+    --pdf-engine=xelatex \
+    --toc \
+    -N \
+    -V papersize:a4 \
+    -V geometry:margin=2cm \
+    -V fontsize=12pt \
+    -V mainfont="Roboto Condensed" \
+    -V sansfont="Roboto Condensed" \
+    -V monofont="Roboto Condensed" \
+    -V mathfont="Latin Modern Math" \
+    -V header-includes='\usepackage{breqn}'
+    -o midterm-coursework.pdf

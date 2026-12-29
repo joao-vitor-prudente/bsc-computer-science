@@ -1,5 +1,4 @@
-export type InputAction =
-  { type: "space" } | { type: "left-arrow" } | { type: "right-arrow" } | { type: "enter" } | { type: "escape" };
+export type InputAction = { type: "space" };
 
 export interface InputState {
   hold: { left: boolean; right: boolean };

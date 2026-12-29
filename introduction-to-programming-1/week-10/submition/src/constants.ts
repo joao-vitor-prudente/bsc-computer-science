@@ -16,4 +16,6 @@ export const constants = {
     animationSpeed: 5, // m/s
     stoppingAcceleration: 10, // m/s^2
   },
+  mountainsParallaxIndex: 0.3, // dimentionless
+  cloudsParallaxIndex: 0.1, // dimentionless
 };
